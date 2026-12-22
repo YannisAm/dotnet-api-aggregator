@@ -145,9 +145,11 @@ namespace ApiAggregator.API.Tests.Clients
             var rates = Assert.IsType<ExchangeRateResponse>(result.Data);
             Assert.Equal(new[] { "JPY", "CNY", "USD", "EUR", "GBP" }, rates.Rates.Keys);
 
-            // Assert (request): API key in the path and base currency upper-cased
+            // Assert (request): base currency upper-cased, API key only in the header.
+            // HttpClient logs the URL path, so a key in the URL would end up in the logs.
             var request = Assert.Single(handler.Requests);
-            Assert.EndsWith("/test-key/latest/EUR", request.RequestUri!.AbsolutePath);
+            Assert.Equal("https://v6.exchangerate-api.com/v6/latest/EUR", request.RequestUri!.AbsoluteUri);
+            Assert.Equal("Bearer test-key", request.Headers.Authorization?.ToString());
         }
     }
 }
